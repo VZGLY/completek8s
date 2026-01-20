@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+
+kind: Deployment
+
+metadata:
+  name: web-deployment
+
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+      env: prod
+  template:
+    metadata:
+      name: web-pod
+      labels:
+        app: web
+        env: prod
+    spec:
+      imagePullSecrets:
+        - name: gavinc-registry
+      containers:
+        - name: web-container
+          image: registry.gavinc.be/ale-frontend:gavin
+          ports:
+            - containerPort: 80
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-service
+spec:
+  type: ClusterIP
+  selector:
+    app: web
+    env: prod
+  ports:
+    - port: 80
+      targetPort: 80
+
